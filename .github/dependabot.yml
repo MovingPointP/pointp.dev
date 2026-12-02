@@ -11,6 +11,16 @@ updates:
     commit-message:
       prefix: "chore"
 
+  # k3s で動かすイメージの元（Dockerfile）。compose.yaml と同じ版にそろえる
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    commit-message:
+      prefix: "chore"
+
   # ビルドに使う esbuild（開発時だけの依存）。脆弱性の修正と新しい版を PR で知らせる
   - package-ecosystem: "npm"
     directory: "/"
