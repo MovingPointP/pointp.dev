@@ -8,4 +8,4 @@ images:
   # digest は scripts/publish.mjs が書き換える
   - name: pointp-dev-web
     newName: ghcr.io/movingpointp/pointp.dev
-    digest: sha256:b34a7a865fb8aa68d6ed8be142199a087f30a52499d2d747866832e95edc1c05
+    digest: sha256:38344f36eb0c9f04c4ee1a0ca7eae80ccd0a2ef2e965f19752bb699202045cd9
