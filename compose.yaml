@@ -1,32 +1,18 @@
+# PC で確かめるためのファイル。本番は k8s/ のマニフェストで動き、サーバーでは使わない
+# docker compose up -d --build → http://localhost:8080
 services:
   web:
-    # root を使わずに動く公式の Nginx。8080 番で待ち受ける。
-    # 版と digest を固定し、確かめた版だけを動かす（更新は Dependabot の PR）
-    image: nginx/nginx-unprivileged:1.31.10-alpine@sha256:2f67b750ab262c5821e067286dd0dc1adaee0ee8418fbe4956e751ac614b668a
-    container_name: pointp-dev-web
-    restart: unless-stopped
-    volumes:
-      - ./html:/usr/share/nginx/html:ro
-      # ファイル単体ではなくフォルダでマウントする（git pull で差し替えたファイルが反映されない問題を避ける）
-      - ./nginx:/etc/nginx/conf.d:ro
-    networks:
-      - proxy
-    # 乗っ取られたときにできることを減らす
+    # 本番と同じく Dockerfile からイメージを作る
+    build: .
+    image: pointp-dev:local
+    ports:
+      - "127.0.0.1:8080:8080"
+    # 本番の Deployment と同じ制限（readOnlyRootFilesystem・/tmp の emptyDir・capabilities.drop・メモリの上限）
     read_only: true
     tmpfs:
-      # このイメージは一時ファイルと pid を /tmp に置く
       - /tmp
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
-    # アクセスログは残すが、ディスクがあふれないよう、IP を含むかもしれないログを長く残さないよう上限を付ける
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-networks:
-  proxy:
-    external: true
+    mem_limit: 64m

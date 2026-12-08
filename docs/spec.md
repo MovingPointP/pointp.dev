@@ -338,7 +338,7 @@ impeccable の harden で洗い出した。本番の実装で入れる。
 
 ## セキュリティとプライバシー
 
-- 配信するのは `html/` だけ（compose のマウントのとおり）。Cloudflare の許可リストが通すのは決まったパスと `/assets/` だけなので、JS・CSS・書体・画像・ライセンス文はすべて `/assets/` の下に置く（`favicon.ico` と `404.html` を除く）。秘密の情報は `html/` に置かない
+- 配信するのは `html/` だけ（Dockerfile でイメージに入れるのは `html/` と Nginx の設定だけ）。Cloudflare の許可リストが通すのは決まったパスと `/assets/` だけなので、JS・CSS・書体・画像・ライセンス文はすべて `/assets/` の下に置く（`favicon.ico` と `404.html` を除く）。秘密の情報は `html/` に置かない
 - インラインのスクリプト・スタイルを使わない（HTML に `style=""` 属性も書かない）。JS から `element.style` やカスタムプロパティを変えるのはよい
 - 文字列から HTML を作る処理（`innerHTML` など）を使わない
 - アイコンは Canvas の Path2D で描き、画像を Canvas に描かない（CSP を狭くでき、`toBlob` の失敗も避けられる）
@@ -355,7 +355,7 @@ impeccable の harden で洗い出した。本番の実装で入れる。
 - HSTS（Cloudflare）: `max-age=15552000; includeSubDomains`（6 か月）。preload は付けない（`.dev` は TLD ごと preload 済み）。Always Use HTTPS をオン、Minimum TLS は 1.2
 - Nginx: GET と HEAD 以外は 405 を返す。隠しファイル（`/.` で始まるパス。`/.well-known/` を除く）は 404 を返す。404 ページは自前の `404.html` を出す
 - Cloudflare がページにスクリプトを差し込む機能（Precursor・AI Labyrinth・Web Analytics）は切らない。Rocket Loader はオフのままにする（スクリプトの動くタイミングが変わるため）
-- アクセスログは残すが、容量に上限を付ける（compose の `logging.options.max-size`）
+- アクセスログは残すが、容量に上限を付ける（コンテナのログのローテーション）
 - security.txt は置かない（連絡先を出さないため）
 
 ## 読み込みとキャッシュ
@@ -390,7 +390,7 @@ impeccable の harden で洗い出した。本番の実装で入れる。
 - アイコンと OGP 画像は `tools/assets/build.mjs`（`npm run assets`）で、Chrome のヘッドレスを使って作り、`src/public/` へ書き出す（開発時だけ）
 - 書体は、STIX Two Text の斜体 600 を Google Fonts から「P」1 文字だけに絞って取り出したもの（約 1KB）。CSS の中の書体名はサイト独自の名前（`pointp P`）にする（STIX Fonts は IEEE の商標のため。予約されたフォント名は「TM Math」だけで、対象外）
 - `package-lock.json` をコミットし、`npm ci` で入れる（いつも同じ版が入るように）
-- 開発中の確認用サーバー（esbuild の serve）は、自分の PC の中だけで動かす（ネットワークへ公開しない）。書き出し先は `.dev/`（Git に入れない）にし、コミットする `html/` を汚さない。スマホの実機で確かめるときは、ビルドした `html/` を `compose.dev.yaml` の Nginx で配信する
+- 開発中の確認用サーバー（esbuild の serve）は、自分の PC の中だけで動かす（ネットワークへ公開しない）。書き出し先は `.dev/`（Git に入れない）にし、コミットする `html/` を汚さない。スマホの実機で確かめるときは、ビルドした `html/` を、PC 用の `compose.yaml` の Nginx で配信する
 - Dependabot に npm を足し、脆弱性の修正と新しい版をプルリクエストで受け取る。GitHub の Dependabot alerts もオンにする
 - GitHub Actions を使うようになったら、Dependabot に `github-actions` も足す
 
