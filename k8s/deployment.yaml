@@ -24,7 +24,11 @@ spec:
         app.kubernetes.io/name: pointp-dev-web
     spec:
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
+        # Dockerfile の USER と同じ
+        runAsUser: 101
+        runAsGroup: 101
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
